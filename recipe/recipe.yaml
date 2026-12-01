@@ -32,32 +32,25 @@ tests:
       include:
         - bsoncxx/v_noabi/bsoncxx/document/value.hpp
         - mongocxx/v_noabi/mongocxx/client.hpp
+      lib:
+        # upstream r4.x sets SOVERSION 1 (libbsoncxx1 / libmongocxx1); the glob
+        # also covers the ABI-tagged MSVC names, e.g. mongocxx1-v1-rhi-md.dll
+        - bsoncxx1*
+        - mongocxx1*
       files:
-        - if: unix
-          then:
-            # upstream r4.x sets SOVERSION 1: libbsoncxx1 / libmongocxx1
-            - lib/pkgconfig/libbsoncxx1.pc
-            - lib/pkgconfig/libmongocxx1.pc
-            - lib/libbsoncxx1${{ ".so" if linux else ".dylib" }}
-            - lib/libmongocxx1${{ ".so" if linux else ".dylib" }}
-            - lib/cmake/bsoncxx-${{ version }}/bsoncxxConfig.cmake
-            - lib/cmake/mongocxx-${{ version }}/mongocxxConfig.cmake
-          else:
-            # MSVC filenames carry an ABI tag, e.g. mongocxx1-v1-rhi-md.dll
-            - Library/lib/bsoncxx1-v1-*.lib
-            - Library/lib/mongocxx1-v1-*.lib
-            - Library/bin/bsoncxx1-v1-*.dll
-            - Library/bin/mongocxx1-v1-*.dll
-            - Library/lib/cmake/bsoncxx-${{ version }}/bsoncxxConfig.cmake
-            - Library/lib/cmake/mongocxx-${{ version }}/mongocxxConfig.cmake
-  - if: unix
-    then:
-      script:
-        - pkg-config --exists "libmongocxx1 = ${{ version }}"
-        - "! grep -rE 'build_env|/sysroot/' $PREFIX/lib/pkgconfig/libbsoncxx1.pc $PREFIX/lib/pkgconfig/libmongocxx1.pc"
-      requirements:
-        run:
-          - pkgconf
+        - ${{ "Library/" if win }}lib/pkgconfig/libbsoncxx1.pc
+        - ${{ "Library/" if win }}lib/pkgconfig/libmongocxx1.pc
+        - ${{ "Library/" if win }}lib/cmake/bsoncxx-${{ version }}/bsoncxxConfig.cmake
+        - ${{ "Library/" if win }}lib/cmake/mongocxx-${{ version }}/mongocxxConfig.cmake
+  - script:
+      - pkg-config --exists "libbsoncxx1 = ${{ version }}"
+      - pkg-config --exists "libmongocxx1 = ${{ version }}"
+      - if: unix
+        then:
+          - "! grep -rE 'build_env|/sysroot/' $PREFIX/lib/pkgconfig/libbsoncxx1.pc $PREFIX/lib/pkgconfig/libmongocxx1.pc"
+    requirements:
+      run:
+        - pkgconf
 
 about:
   homepage: https://github.com/mongodb/mongo-cxx-driver
