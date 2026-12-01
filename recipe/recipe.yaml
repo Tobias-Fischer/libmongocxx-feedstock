@@ -1,0 +1,72 @@
+context:
+  name: libmongocxx
+  version: "4.6.2"
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+  url: https://github.com/mongodb/mongo-cxx-driver/releases/download/r${{ version }}/mongo-cxx-driver-r${{ version }}.tar.gz
+  sha256: db3d963188af6ab44aa6c1ba9b4d9cd777933c2726a1ebe88a7e6884980e2cdf
+
+build:
+  number: 0
+
+requirements:
+  build:
+    - ${{ compiler('c') }}
+    - ${{ compiler('cxx') }}
+    - ${{ stdlib('c') }}
+    - cmake
+    - ninja
+  host:
+    # mongo-cxx-driver r4.6.x requires bson/mongoc >= 2.5.8
+    - libbson >=2.5.8
+    - libmongoc >=2.5.8
+  run_exports:
+    - ${{ pin_subpackage(name, upper_bound='x.x') }}
+
+tests:
+  - package_contents:
+      include:
+        - bsoncxx/v_noabi/bsoncxx/document/value.hpp
+        - mongocxx/v_noabi/mongocxx/client.hpp
+      files:
+        - if: unix
+          then:
+            - lib/pkgconfig/libbsoncxx.pc
+            - lib/pkgconfig/libmongocxx.pc
+            - lib/libbsoncxx${{ ".so" if linux else ".dylib" }}
+            - lib/libmongocxx${{ ".so" if linux else ".dylib" }}
+            - lib/cmake/bsoncxx-${{ version }}/bsoncxxConfig.cmake
+            - lib/cmake/mongocxx-${{ version }}/mongocxxConfig.cmake
+          else:
+            - Library/lib/bsoncxx-v_noabi-rhi-md.lib
+            - Library/lib/mongocxx-v_noabi-rhi-md.lib
+            - Library/bin/bsoncxx-v_noabi-rhi-md.dll
+            - Library/bin/mongocxx-v_noabi-rhi-md.dll
+            - Library/lib/cmake/bsoncxx-${{ version }}/bsoncxxConfig.cmake
+            - Library/lib/cmake/mongocxx-${{ version }}/mongocxxConfig.cmake
+  - if: unix
+    then:
+      script:
+        - pkg-config --exists "libmongocxx = ${{ version }}"
+        - "! grep -rE 'build_env|/sysroot/' $PREFIX/lib/pkgconfig/libbsoncxx.pc $PREFIX/lib/pkgconfig/libmongocxx.pc"
+      requirements:
+        run:
+          - pkgconf
+
+about:
+  homepage: https://github.com/mongodb/mongo-cxx-driver
+  repository: https://github.com/mongodb/mongo-cxx-driver
+  documentation: https://www.mongodb.com/docs/languages/cpp/cpp-driver/current/
+  license: Apache-2.0
+  license_file:
+    - LICENSE
+    - THIRD-PARTY-NOTICES
+  summary: The official MongoDB C++ driver, built on top of libmongoc.
+
+extra:
+  recipe-maintainers:
+    - Tobias-Fischer
