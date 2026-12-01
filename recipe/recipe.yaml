@@ -35,24 +35,26 @@ tests:
       files:
         - if: unix
           then:
-            - lib/pkgconfig/libbsoncxx.pc
-            - lib/pkgconfig/libmongocxx.pc
-            - lib/libbsoncxx${{ ".so" if linux else ".dylib" }}
-            - lib/libmongocxx${{ ".so" if linux else ".dylib" }}
+            # upstream r4.x sets SOVERSION 1: libbsoncxx1 / libmongocxx1
+            - lib/pkgconfig/libbsoncxx1.pc
+            - lib/pkgconfig/libmongocxx1.pc
+            - lib/libbsoncxx1${{ ".so" if linux else ".dylib" }}
+            - lib/libmongocxx1${{ ".so" if linux else ".dylib" }}
             - lib/cmake/bsoncxx-${{ version }}/bsoncxxConfig.cmake
             - lib/cmake/mongocxx-${{ version }}/mongocxxConfig.cmake
           else:
-            - Library/lib/bsoncxx-v_noabi-rhi-md.lib
-            - Library/lib/mongocxx-v_noabi-rhi-md.lib
-            - Library/bin/bsoncxx-v_noabi-rhi-md.dll
-            - Library/bin/mongocxx-v_noabi-rhi-md.dll
+            # MSVC filenames carry an ABI tag, e.g. mongocxx1-v1-rhi-md.dll
+            - Library/lib/bsoncxx1-v1-*.lib
+            - Library/lib/mongocxx1-v1-*.lib
+            - Library/bin/bsoncxx1-v1-*.dll
+            - Library/bin/mongocxx1-v1-*.dll
             - Library/lib/cmake/bsoncxx-${{ version }}/bsoncxxConfig.cmake
             - Library/lib/cmake/mongocxx-${{ version }}/mongocxxConfig.cmake
   - if: unix
     then:
       script:
-        - pkg-config --exists "libmongocxx = ${{ version }}"
-        - "! grep -rE 'build_env|/sysroot/' $PREFIX/lib/pkgconfig/libbsoncxx.pc $PREFIX/lib/pkgconfig/libmongocxx.pc"
+        - pkg-config --exists "libmongocxx1 = ${{ version }}"
+        - "! grep -rE 'build_env|/sysroot/' $PREFIX/lib/pkgconfig/libbsoncxx1.pc $PREFIX/lib/pkgconfig/libmongocxx1.pc"
       requirements:
         run:
           - pkgconf
